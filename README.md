@@ -17,7 +17,7 @@ Clone the repository and create a Python 3.12 environment:
 ```bash
 git clone https://github.com/MinaAhmdian/retrieval.git
 cd retrieval
-python -m venv .venv
+python3.12 -m venv .venv
 ```
 
 Activate the environment (`.venv\Scripts\activate` on Windows, or `source .venv/bin/activate` on macOS/Linux), then install the dependencies:
@@ -25,6 +25,8 @@ Activate the environment (`.venv\Scripts\activate` on Windows, or `source .venv/
 ```bash
 python -m pip install -r requirements.txt
 ```
+
+The experiments ran with Python 3.12 and PyTorch 2.14.0 on NVIDIA A100 GPUs. If your platform needs a different CUDA build of PyTorch, install that build first, following pytorch.org.
 
 Copy `config.yaml` to a local configuration file, replace the `/PATH` values with your data and output directories, and pass that file to the relevant module. Every output is written under `paths.output_dir`. The configuration also specifies the encoder revisions used in the study.
 
@@ -90,13 +92,13 @@ Work is saved with a provenance record (`provenance.py`): interrupted steps resu
 ### CheXtriev comparison
 
 - `published.population.PublishedPopulation` builds the protocol population from MIMIC-CXR-JPG and Chest ImaGenome scene graphs. `published.crops.PublishedCrops` writes anatomical-region crops.
-- `published.chextriev` fetches ResNet-50 weights (`FetchWeights`), trains CheXtriev (`CheXtrievTrainer`), and embeds test images (`CheXtrievEmbedder`).
+- `published.chextriev` fetches ResNet-50 weights (`FetchWeights`), trains CheXtriev (`ChextrievTrainer`), and embeds test images (`ChextrievEmbedder`).
 - `published.frontal` embeds each test image alone with the exam encoder (`FrontalImages`, `FrontalEmbedder`).
 - `published.retrieval.PublishedRetrieval` computes protocol top-5 metrics (`top5.py`). `published.study_common.StudyCommon` evaluates on the common MIMIC-CXR test subset, and `published.files.PublishedFiles` writes evidence and bootstrap summaries.
 
 ### Reranking
 
-- `rerank.rerank_retrieval.RerankRetrieval` reranks reports at the selected depth. First-stage rankings use the finding classifier or exam-encoder profile; rerankers use public-encoder rules or exam-encoder alignment. In addition to standard per-query metrics, it reports `share10`: the share of the ten highest-ranked exams positive for each positive query finding.
+- `rerank.rerank_retrieval.RerankRetrieval` ranks each test archive with reports in two stages at the selected depth. First-stage rankings use the finding classifier or exam-encoder profile; rerankers use public-encoder rules or exam-encoder alignment. In addition to standard per-query metrics, it reports `Precision at 10`: the share of the ten highest-ranked exams positive for each positive query finding.
 - `rerank.rerank_files.RerankFiles` combines evidence and bootstrap summaries, checks consistency with the controls evaluation, and selects the best public-encoder reranker for each first stage, test set, archive, and metric.
 - `rerank.rerank_retrieval.DepthRetrieval` evaluates NDCG@10 across `depth.ks` for the exam encoder and the finding classifier with its selected reranker. `rerank.rerank_files.DepthFiles` combines these results.
 

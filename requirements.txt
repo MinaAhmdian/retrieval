@@ -26,7 +26,4 @@ fvcore==0.1.5.post20221221
 mup==1.0.0
 tenacity==9.0.0
 yacs==0.1.8
-joblib
 pydicom
-redivis
-pyarrow
